@@ -40,6 +40,34 @@ export default function Overview() {
         <Kpi tone="mint" label="Average PRB" value={`${s.avg_prb_pct}%`} sub={`${s.cells} cells · ${s.sites} sites`} />
       </section>
 
+      {data.comparison && (
+        <section className="cx-card">
+          <div className="cx-card__h">
+            <h3>Before and after the late-data update</h3>
+            <small className="cx-muted">Base feed compared with the late addendum</small>
+          </div>
+          <div className="cx-compare">
+            {[
+              { label: 'Before', file: 'kpi_5min.csv', stats: data.comparison.before },
+              { label: 'After', file: 'kpi_5min.csv + kpi_late.csv', stats: data.comparison.after },
+            ].map(({ label, file, stats }) => (
+              <article className="cx-compare__panel" key={label}>
+                <h4>{label}</h4>
+                <p className="cx-muted">{file}</p>
+                <dl className="cx-dl">
+                  <dt>Rows ingested</dt><dd>{fmtN(stats.rows)}</dd>
+                  <dt>Duplicates dropped</dt><dd>{fmtN(stats.duplicates_dropped)}</dd>
+                  <dt>Total traffic (GB)</dt><dd>{stats.traffic_gb.toFixed(2)}</dd>
+                  <dt>Unplanned incidents</dt><dd>{stats.unplanned_incidents}</dd>
+                  <dt>Total incidents</dt><dd>{stats.total_incidents}</dd>
+                  <dt>Down intervals required</dt><dd>{stats.minimum_down_intervals}</dd>
+                </dl>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="cx-card">
         <div className="cx-card__h">
           <h3>Network traffic per 5 minutes</h3>
@@ -102,11 +130,21 @@ export default function Overview() {
               <dt>Rows read</dt><dd>{fmtN(q.rows)}</dd>
               <dt>Duplicates dropped</dt><dd>{fmtN(q.duplicates_dropped)}</dd>
               <dt>Late rows (max {q.maxLateMin} min)</dt><dd>{fmtN(q.late)}</dd>
+              {q.late_file_rows > 0 && <><dt>Late-feed rows applied</dt><dd>{fmtN(q.late_file_rows)}</dd></>}
+              {q.late_file_rows > 0 && <>
+                <dt>Updated total traffic (GB)</dt><dd>{s.traffic_gb.toFixed(2)}</dd>
+                <dt>Unplanned incidents (new rule)</dt><dd>{s.incidents.unplanned}</dd>
+              </>}
               <dt>Counter restarts</dt><dd>{fmtN(q.counter_restarts)}</dd>
               <dt>Missing cell-intervals</dt><dd>{fmtN(s.cell_intervals.missing)}</dd>
               <dt>Empty PRB values</dt><dd>{fmtN(q.prb_empty)}</dd>
               <dt>Workers</dt><dd>{q.workers}</dd>
             </dl>
+            {q.late_file_rows > 0 && (
+              <p className="cx-note">
+                <b>Change request applied.</b> {fmtN(q.late_file_rows)} late-feed rows were merged using the highest ingest_seq. Incidents now require 3 consecutive down intervals.
+              </p>
+            )}
             {Object.keys(q.prb_scale_applied).length > 0 && (
               <p className="cx-note">
                 <b>{Object.keys(q.prb_scale_applied).join(', ')}</b> reports PRB as a 0 to 1 fraction, so values are multiplied by 100 to match the 0 to 100% rule.

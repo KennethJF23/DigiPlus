@@ -9,13 +9,13 @@ const parseIst = (value) => {
   return Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}+05:30`)
 }
 
-function findDownRuns(cell, slots) {
+function findDownRuns(cell, slots, minimumDownIntervals) {
   const runs = []
   for (let slot = 0; slot < slots;) {
     if (cell.chars[slot] !== 'D') { slot++; continue }
     const start = slot
     while (slot + 1 < slots && cell.chars[slot + 1] === 'D') slot++
-    if (slot - start + 1 >= 2) {
+    if (slot - start + 1 >= minimumDownIntervals) {
       runs.push({
         cell_id: cell.cell_id,
         start_slot: start,
@@ -30,10 +30,10 @@ function findDownRuns(cell, slots) {
   return runs
 }
 
-function buildIncidents(cells, maintenance, start, slots) {
+function buildIncidents(cells, maintenance, start, slots, minimumDownIntervals) {
   const runsBySite = new Map()
   for (const cell of cells) {
-    for (const run of findDownRuns(cell, slots)) {
+    for (const run of findDownRuns(cell, slots, minimumDownIntervals)) {
       const runs = runsBySite.get(cell.site_id) ?? []
       runs.push({ ...run, vendor: cell.vendor })
       runsBySite.set(cell.site_id, runs)
@@ -137,7 +137,7 @@ function findSuspects(cells, start, slots) {
   return suspects.sort((a, b) => b.silent_minutes - a.silent_minutes)
 }
 
-export function buildModel({ T0, slots, cells, maint, perCell, quality }) {
+export function buildModel({ T0, slots, cells, maint, perCell, quality, minimumDownIntervals = 3 }) {
   if (T0 === null) throw new Error('The KPI feed contains no valid rows.')
   const start = Number(T0)
   const meta = new Map(cells.map((cell) => [cell.cell_id, cell]))
@@ -197,7 +197,7 @@ export function buildModel({ T0, slots, cells, maint, perCell, quality }) {
     }
   })
 
-  const incidents = buildIncidents(modelCells, maintenance, start, slots)
+  const incidents = buildIncidents(modelCells, maintenance, start, slots, minimumDownIntervals)
   for (const incident of incidents) {
     for (const run of incident.cells) {
       const cell = modelCells.find((c) => c.cell_id === run.cell_id)
@@ -243,12 +243,13 @@ export function buildModel({ T0, slots, cells, maint, perCell, quality }) {
   const missing = modelCells.reduce((n, c) => n + c.missing_intervals, 0)
   const summary = {
     window: { start: new Date(start).toISOString(), end: isoAt(start, slots) },
-    traffic_gb: +(Object.values(byVendorBytes).reduce((a, b) => a + b, 0) / 1e9).toFixed(1),
+    traffic_gb: +(Object.values(byVendorBytes).reduce((a, b) => a + b, 0) / 1e9).toFixed(2),
     incidents: {
       unplanned: incidents.filter((i) => !i.planned).length,
       planned: incidents.filter((i) => i.planned).length,
       total: incidents.length,
     },
+    minimum_down_intervals: minimumDownIntervals,
     sleeping_suspects: suspects.length,
     avg_prb_pct: allPrbCount ? +(allPrbSum / allPrbCount).toFixed(1) : null,
     cells: modelCells.length,

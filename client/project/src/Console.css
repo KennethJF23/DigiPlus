@@ -37,6 +37,10 @@
 .cx-kpi b { font-family: var(--head); font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: -.03em; }
 .cx-kpi span { font-size: 13px; opacity: .8; }
 .cx-cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: start; }
+.cx-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cx-compare__panel { padding: 18px; border: 1px solid var(--ink); border-radius: 18px; background: var(--bg); }
+.cx-compare__panel h4 { margin-bottom: 4px; font-family: var(--head); font-size: 18px; }
+.cx-compare__panel > p { margin-bottom: 14px; }
 .cx-stack { display: grid; gap: 20px; }
 
 /* lists */
@@ -140,4 +144,5 @@ a.cx-row:hover, button.cx-row:hover { border-color: var(--ink); }
   .cx-top__in { border-radius: 28px; flex-wrap: wrap; padding: 12px 14px; }
   .cx-tabs { order: 3; flex-basis: 100%; }
   .cx-grid4 { grid-template-columns: 1fr; }
+  .cx-compare { grid-template-columns: 1fr; }
 }

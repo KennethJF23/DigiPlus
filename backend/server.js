@@ -47,7 +47,7 @@ const routes = {
   'GET /api/health': () => ({ ok: true, ingest: status.state }),
   'GET /api/status': () => status,
 
-  'GET /api/summary': () => ({ summary: model.summary, quality: model.quality }),
+  'GET /api/summary': () => ({ summary: model.summary, quality: model.quality, comparison: model.comparison ?? null }),
 
   'GET /api/incidents': (q) => {
     let list = model.incidents

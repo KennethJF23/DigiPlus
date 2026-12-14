@@ -34,7 +34,7 @@ function useBackend() {
         if (s.state === 'done') {
           const [sum, inc, map, sleep, traffic, cells, maint] = await Promise.all([api.summary(), api.incidents(), api.map(), api.sleeping(), api.traffic(), api.cells(), api.maintenance()])
           if (dead) return
-          setData({ summary: sum.summary, quality: sum.quality, incidents: inc.incidents, map, suspects: sleep.suspects, method: sleep.method, traffic, cells: cells.cells, maintenance: maint, status: s })
+          setData({ summary: sum.summary, quality: sum.quality, comparison: sum.comparison, incidents: inc.incidents, map, suspects: sleep.suspects, method: sleep.method, traffic, cells: cells.cells, maintenance: maint, status: s })
           setState({ phase: 'ready' })
         } else if (s.state === 'error') {
           setState({ phase: 'error', msg: s.error })

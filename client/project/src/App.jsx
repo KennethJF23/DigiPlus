@@ -101,7 +101,7 @@ const MARQUEE = [
 ]
 
 const VIEWS = [
-  { icon: 'pulse', tone: 'mint', title: 'Incidents', text: 'Every outage on one timeline: 2+ down intervals in a row, merged per site, split into planned and unplanned.' },
+  { icon: 'pulse', tone: 'mint', title: 'Incidents', text: 'Every outage on one timeline: 3+ down intervals in a row, merged per site, split into planned and unplanned.' },
   { icon: 'map', tone: 'sky', title: 'Cell map', text: 'All 480 cells across all 576 intervals. Spot the red, grey and quiet patches at a glance.' },
   { icon: 'moon', tone: 'lilac', title: 'Sleeping cells', text: 'Available all day, silent when busy. Suspects come with the evidence that flagged them.' },
   { icon: 'bars', tone: 'sun', title: 'Traffic', text: 'Volume from a running counter, restarts handled, summed in GB for the whole network.' },
@@ -116,7 +116,7 @@ const STATS = [
 const STEPS = [
   { n: '01', title: 'Stream in', when: '— row by row', text: 'kpi_5min.csv is read as a live feed across several workers. The file is never loaded whole.' },
   { n: '02', title: 'Clean up', when: '— rules R1 to R4', text: 'Duplicates resolved by ingest_seq, late rows accepted, counters turned into real volume.' },
-  { n: '03', title: 'Detect', when: '— rules R5 to R7', text: 'Incidents merged per site and tagged planned or unplanned. Sleeping cells scored on evidence.' },
+  { n: '03', title: 'Detect', when: '— rules R5 to R7', text: 'Incidents with 3+ consecutive down intervals are merged per site and tagged planned or unplanned. Sleeping cells scored on evidence.' },
 ]
 
 const PERKS = [
@@ -134,7 +134,7 @@ const RULES = [
 ]
 
 const TRIAGE = [
-  { tone: 'rose', title: 'Unplanned', text: 'Down 2+ intervals, no approved window.' },
+  { tone: 'rose', title: 'Unplanned', text: 'Down 3+ intervals, no approved window.' },
   { tone: 'sun', title: 'Planned', text: 'Fully inside a maintenance window.' },
   { tone: 'lilac', title: 'Missing row', text: 'Grey on the map. Not an outage.' },
   { tone: 'mint', title: 'Decommissioned', text: 'Switched off for good. Silence expected.' },
@@ -163,7 +163,7 @@ const STACK = [
 ]
 
 const FAQ = [
-  ['How is an incident counted?', 'Two or more down intervals in a row for a cell. Incidents on the same site that overlap in time are merged and count as one.'],
+  ['How is an incident counted?', 'Three or more down intervals in a row for a cell. Incidents on the same site that overlap in time are merged and count as one.'],
   ['What is the difference between down and missing?', 'A cell is down only when avail_sec is 0. If the row never arrived, the interval is grey on the map and is not an outage.'],
   ['How is traffic worked out?', 'dl_bytes_total is a running counter. Volume is this reading minus the cell’s previous reading. A lower reading means a restart, so the volume is the reading itself. A first reading counts as zero.'],
   ['What is a sleeping cell?', 'A cell that reports as available but carries no traffic at a time when it is normally busy. A few are planted on day 2, and each suspect is shown with its evidence.'],
