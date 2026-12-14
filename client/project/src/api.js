@@ -1,5 +1,10 @@
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? '' : 'https://digiplus-pp6x.onrender.com')
+).replace(/\/+$/, '')
+
 async function j(url, opt) {
-  const r = await fetch(url, opt)
+  const r = await fetch(`${API_BASE_URL}${url}`, opt)
   if (!r.ok) throw Object.assign(new Error(`${r.status} ${r.statusText}`), { status: r.status })
   return r.json()
 }

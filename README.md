@@ -41,6 +41,12 @@ npm start
 
 Open `http://localhost:4000`. The backend serves `client/project/dist` when that build exists.
 
+## Deployment
+
+The frontend's production build calls `https://digiplus-pp6x.onrender.com` by default. For Vercel, set the project root to `client/project`, use `npm run build`, and set the output directory to `dist`. No API environment variable is required for the deployed services listed here.
+
+To point the frontend at a different backend, set `VITE_API_BASE_URL` to the backend origin (for example, `https://api.example.com`) in the Vercel project settings, then redeploy. Local development continues to use Vite's `/api` proxy to `http://localhost:4000`.
+
 ## Backend
 
 The backend has no third-party runtime dependencies. It requires Node.js 18+ when run on its own.
