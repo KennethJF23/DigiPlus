@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import Console from './Console.jsx'
+import { useLinkInterceptor, usePath } from './Router.js'
 import './App.css'
 
 /* ---------- tiny helpers ---------- */
@@ -189,11 +191,11 @@ function Nav() {
               {l}
             </a>
           ))}
-          <a className="btn btn--primary nav__cta-m" href="#start" onClick={() => setOpen(false)}>
+          <a className="btn btn--primary nav__cta-m" href="/console" onClick={() => setOpen(false)}>
             Open console
           </a>
         </nav>
-        <a className="btn btn--primary nav__cta" href="#start">
+        <a className="btn btn--primary nav__cta" href="/console">
           Open console <Arrow />
         </a>
         <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -260,7 +262,7 @@ function Hero() {
             DigiPlus streams a noisy network feed, cleans it, and tells the next shift what broke, how much traffic moved, and which cells look healthy but carry nothing.
           </Reveal>
           <Reveal className="hero__cta" delay={200}>
-            <a className="btn btn--primary" href="#start">Open console <Arrow /></a>
+            <a className="btn btn--primary" href="/console">Open console <Arrow /></a>
             <a className="btn btn--ghost" href="#how">See how it works</a>
           </Reveal>
         </div>
@@ -296,7 +298,7 @@ function Views() {
   return (
     <section className="sec" id="views">
       <div className="wrap">
-        <SectionHead words={['Pick', 'a', 'view']} hl={[2]} link={['Open console', '#start']} />
+        <SectionHead words={['Pick', 'a', 'view']} hl={[2]} link={['Open console', '/console']} />
         <div className="grid4">
           {VIEWS.map((v, i) => (
             <Reveal key={v.title} className={`vcard tone-${v.tone}`} delay={i * 70}>
@@ -548,7 +550,7 @@ function Cta() {
           <StackHead words={['Start', 'with', 'last', 'night']} hl={[3]} className="stack--cta" />
           <p className="lead">Open the console and see incidents, the cell map and sleeping-cell suspects. No login, no setup.</p>
           <div className="hero__cta hero__cta--c">
-            <a className="btn btn--dark" href="#top">Open console <Arrow /></a>
+            <a className="btn btn--dark" href="/console">Open console <Arrow /></a>
             <a className="btn btn--ghost-d" href="#how">Read the method</a>
           </div>
         </Reveal>
@@ -578,9 +580,9 @@ function Footer() {
         <div>
           <h4>Console</h4>
           <ul>
-            <li><a href="#views">Incidents</a></li>
-            <li><a href="#views">Cell map</a></li>
-            <li><a href="#views">Sleeping cells</a></li>
+            <li><a href="/console/incidents">Incidents</a></li>
+            <li><a href="/console/map">Cell map</a></li>
+            <li><a href="/console/sleeping">Sleeping cells</a></li>
           </ul>
         </div>
       </div>
@@ -593,6 +595,16 @@ function Footer() {
 }
 
 export default function App() {
+  const path = usePath()
+  const isConsole = path === '/console' || path.startsWith('/console/')
+  useLinkInterceptor()
+
+  useEffect(() => {
+    document.title = isConsole ? 'DigiPlus Console' : 'DigiPlus — Know what broke last night'
+  }, [isConsole])
+
+  if (isConsole) return <Console path={path} />
+
   return (
     <>
       <Nav />
