@@ -1,0 +1,36 @@
+:root {
+  --bg: #fff8ec;
+  --bg-2: #ffefd2;
+  --ink: #1b1b2f;
+  --muted: #5d5b72;
+  --card: #ffffff;
+  --accent: #ff6b3d;
+  --sun: #ffd15c;
+  --mint: #bdebd3;
+  --sky: #bfd9ff;
+  --lilac: #dcccff;
+  --rose: #ffc9c0;
+  --line: #1b1b2f;
+  --r: 28px;
+  --head: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: 'DM Sans', system-ui, sans-serif;
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body { margin: 0; background: var(--bg); }
+#root { width: 100%; }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
